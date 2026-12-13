@@ -1,4 +1,4 @@
-# flag-quiz (세계 국기·수도·명소·대륙 퀴즈) — 프로젝트 헌법
+# flag-quiz (세계 국기·수도·명소·대륙 + 포켓몬 퀴즈) — 프로젝트 헌법
 
 > 이 문서는 클로드 코드(Claude Code)가 이 프로젝트를 이어서 작업·검증할 때 알아야 할 **백엔드 정보 + 구조**를 담는다.
 > ★ 특히 "기기 간 랭킹 공유"를 위해 **Firebase Firestore** 백엔드를 사용한다는 점을 반드시 인지하라.
@@ -37,7 +37,7 @@
   ```
   ※ 게임 script는 `{ ... }` **블록 스코프**라 `db`는 전역에서 안 보임 (디버그용으로 `window.__fq_db`에 노출돼 있음).
 - **데이터 모델:** 컬렉션 `scores` / 문서 = `{ id, name, score, mode, level, ts }`
-  - `mode`: `'flag'`(국기→나라) | `'cap'`(수도) | `'spot'`(명소) | `'continent'`(대륙)
+  - `mode`: `'flag'`(국기→나라) | `'cap'`(수도) | `'spot'`(명소) | `'continent'`(대륙) | `'poke'`(포켓몬 그림) | `'sil'`(포켓몬 실루엣)
   - `id`: 문서 ID (문자열, 예: 타임스탬프+랜덤). **`__...__` 형식은 Firestore 예약어라 금지.**
 - **읽기 (실시간):** `db.collection('scores').onSnapshot(snap => { ... renderRank() })`
 - **쓰기:** `saveScore` → `await db.doc('scores/'+r.id).set(r)`. 성공 시 로컬 저장 생략, 실패 시 localStorage 폴백.
@@ -60,8 +60,8 @@
 - 파싱: `const C=RAW.trim().split('\n').map(l=>{const [lv,code,name,cap,spot,cont]=l.split('|');return{lv:+lv,code,name,cap,spot,cont}})`
 - `const FLAGS={...}` — 국기 SVG 194개 내장.
 - `const SPOT_IMG={...}` — 명소 사진 경로 (`"kr":"images/kr.jpg"` …). 없는 나라는 텍스트만 표시.
-- 모드 4개(`data-mode`): `flag`, `cap`, `spot`, `continent` — 모두 10단계 난이도.
-- 랭킹 탭 4개(`data-r`): 위 4개 모드와 동일.
+- 모드 6개(`data-mode`): `flag`, `cap`, `spot`, `continent`, `poke`, `sil` — 모두 10단계 난이도. 포켓몬 2개는 3-B 참고.
+- 랭킹 탭 6개(`data-r`): 위 6개 모드와 동일.
 - `ask()` / `options()` / 클릭 판정이 모드별 분기. 명소(spot) 모드는 `#flag` 자리에 명소 사진을 표시.
 
 ## 3-A. ★ 모드 4개 상세 (명소·대륙 맞추기도 있음!)
@@ -82,6 +82,18 @@
 - 랭킹 탭: `<button role="tab" data-r="spot">`, `<button role="tab" data-r="continent">`.
 
 > ★ 이 4개 모드는 **모두 10단계 난이도 체계**(`lv`)를 공유한다. 즉 같은 `RAW` 데이터를 모드만 바꿔 출제한다.
+
+## 3-B. 포켓몬 모드 2개 (2026-12-13 추가, 모드는 모두 6개)
+5. `poke` — **포켓몬 그림 → 이름**. `#flag`에 포켓몬 그림, 선택지=포켓몬 이름. 정답=`c.name`.
+6. `sil` — **포켓몬 실루엣 → 이름**. 같은 그림에 `.flag.sil`(CSS `filter:brightness(0)`)을 걸어 검은 그림자로 보여 주고, 답을 고르면 `sil`을 빼서 색을 보여 줌.
+
+- 데이터: 백틱 문자열 `PRAW=` — 형식 `단계|도감번호|이름|타입|분류|그림코드` (500마리, 포켓몬코리아 공식 도감 기준). 파싱 결과 `P`.
+  - 단계별 마리 수: 1~2단계 각 20, 3~5단계 각 40, 6~10단계 각 68.
+- 그림: 파일로 두지 않고 문제를 풀 때 공식 도감(`PIMG` + 그림코드 + `.png`)에서 불러온다. 저작권 때문에 그림을 복사해 두지 않기로 함.
+- `isP(mode)`가 포켓몬 모드인지 판별. `pool()`이 모드에 따라 `C` 또는 `P`를 돌려주고, `byLv()`·`options()`는 `pool()`을 쓴다.
+- `options()`: 포켓몬 6단계부터는 타입이 같은 포켓몬을 먼저 오답으로 고른다.
+- 정답 카드: 포켓몬 모드는 `타입 · 분류`를 보여 준다. 도감 설명 문장은 저작권 때문에 넣지 않음.
+- 목록 만드는 스크립트와 원본 데이터: `~/pokemon-quiz/` (`build_list.py`, `pokemon.tsv`, `poke.txt`). 기획서: 포켓몬 이름 맞추기 퀴즈 PRD(claude.ai 문서).
 
 ## 4. 이미지 출처
 - 명소 사진: **위키데이터(P18) + 위키백과(한국어/영어)** 400px 썸네일. 총 194장.

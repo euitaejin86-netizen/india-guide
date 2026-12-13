@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>세계 국기·수도 퀴즈</title>
+<title>세계 국기·수도 퀴즈 + 포켓몬</title>
 <meta name="description" content="어린이를 위한 세계 국기와 수도 맞추기 퀴즈 게임입니다. 국기를 보고 나라를 고르거나, 국기와 나라 이름을 보고 수도를 고르며 1단계부터 10단계까지 194개 나라를 익힙니다. 3번 틀리면 게임 오버, 점수는 랭킹에 기록됩니다. 밝은 바다색 지도책 느낌의 화면에 배경 음악이 흐릅니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .panel{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 0 rgba(0,0,0,.15),0 20px 40px rgba(0,0,0,.2)}
 </style>
 <header class="top">
-  <h1>세계 <span>국기·수도·명소·대륙</span> 퀴즈</h1>
+  <h1>세계 <span>국기·수도·명소·대륙</span> 퀴즈 + <span>포켓몬</span></h1>
   <button class="mus" id="musBtn" aria-pressed="false">음악 켜기</button>
 </header>
 
@@ -47,6 +47,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .mode:hover{transform:translateY(-2px)}
 .mode b{font-size:24px;font-weight:400}.mode small{font-family:"Gowun Dodum";font-size:15px;opacity:.9}
 .mode.alt{background:var(--coral)}
+.mode.pk{background:#e3350d}.mode.pk2{background:#2b2d42}
+.quit{display:block;margin:0 0 10px auto;background:light-dark(#eaf1ff,#22366a);color:var(--ink);padding:0 16px;font-size:15px;min-height:44px}
+.quit.armed{background:var(--coral);color:#fff}
 .rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
 .rules li{background:light-dark(#f1f5ff,#1e2f5c);border-radius:14px;padding:10px 12px;font-size:15px;color:var(--sub)}
 .rules b{display:block;font-family:"Jua";font-weight:400;font-size:22px;color:var(--ink)}
@@ -62,6 +65,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
     <button class="mode alt" data-mode="cap"><b>수도 맞추기</b><small>국기와 나라 이름을 보고 수도를 골라요</small></button>
     <button class="mode alt" data-mode="spot"><b>명소 맞추기</b><small>명소 이름을 보고 어느 나라인지 골라요</small></button>
     <button class="mode" data-mode="continent"><b>대륙 맞추기</b><small>국기를 보고 어느 대륙인지 골라요</small></button>
+    <button class="mode pk" data-mode="poke"><b>포켓몬 그림 맞추기</b><small>포켓몬 그림을 보고 이름을 골라요</small></button>
+    <button class="mode pk2" data-mode="sil"><b>포켓몬 실루엣 맞추기</b><small>검은 그림자만 보고 누구인지 골라요</small></button>
   </div>
   <ul class="rules">
     <li><b>10단계</b>뒤로 갈수록 어려운 나라</li>
@@ -79,6 +84,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:18px}.bar i{display:block;height:100%;background:var(--sun);transition:width .3s}
 .stage{display:grid;justify-items:center;gap:12px;margin-bottom:18px}
 .flag{width:min(100%,380px);aspect-ratio:4/3;border-radius:14px;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 10px 24px rgba(0,0,0,.2);background:#eee;object-fit:cover}
+.flag.poke{object-fit:contain;background:#fff;padding:12px}
+.flag.sil{filter:brightness(0) drop-shadow(0 0 3px rgba(255,255,255,.9));background:transparent}
 .q{font-family:"Jua";font-size:clamp(22px,4vw,30px);text-align:center;margin:0;text-wrap:balance}
 .q em{font-style:normal;color:var(--coral)}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -95,6 +102,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 @media(max-width:600px){.opts{grid-template-columns:1fr}.hud b{font-size:20px}}
 </style>
 <section id="game" class="panel hide">
+  <button class="quit" id="quitBtn">처음 화면으로</button>
   <div class="hud">
     <div>단계<b id="hLv">1</b></div>
     <div>문제<b id="hQ">1/5</b></div>
@@ -103,7 +111,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   </div>
   <div class="bar"><i id="prog" style="width:0"></i></div>
   <div class="stage">
-    <img class="flag" id="flag" alt="문제 국기">
+    <img class="flag" id="flag" alt="문제 그림" referrerpolicy="no-referrer">
     <p class="q" id="qText"></p>
   </div>
   <div class="opts" id="opts"></div>
@@ -125,7 +133,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 <section id="mid" class="panel end hide">
   <h2 id="midT">1단계 통과!</h2>
   <p id="midP"></p>
-  <div class="row"><button class="btn" id="goNext">다음 단계로</button></div>
+  <div class="row"><button class="btn" id="goNext">다음 단계로</button><button class="btn ghost" id="midHome">처음 화면</button></div>
 </section>
 <section id="over" class="panel end hide">
   <h2 id="overT">게임 오버</h2>
@@ -150,7 +158,7 @@ tr.me td{background:light-dark(#fff8dc,#33301a)}
 </style>
 <section class="rank">
   <h2>명예의 전당</h2>
-  <div class="tabs" role="tablist"><button role="tab" data-r="flag" aria-selected="true">국기 → 나라</button><button role="tab" data-r="cap" aria-selected="false">수도 맞추기</button><button role="tab" data-r="spot" aria-selected="false">명소 맞추기</button><button role="tab" data-r="continent" aria-selected="false">대륙 맞추기</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-r="flag" aria-selected="true">국기 → 나라</button><button role="tab" data-r="cap" aria-selected="false">수도 맞추기</button><button role="tab" data-r="spot" aria-selected="false">명소 맞추기</button><button role="tab" data-r="continent" aria-selected="false">대륙 맞추기</button><button role="tab" data-r="poke" aria-selected="false">포켓몬 그림</button><button role="tab" data-r="sil" aria-selected="false">포켓몬 실루엣</button></div>
   <div class="panel">
     <table><thead><tr><th>순위</th><th>이름</th><th style="text-align:right">점수</th><th style="text-align:right">단계</th><th style="text-align:right">날짜</th></tr></thead><tbody id="rankBody"><tr><td colspan="5">불러오는 중…</td></tr></tbody></table>
     <p class="note" id="rankNote"></p>
@@ -361,7 +369,512 @@ const FLAGS={"ad": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http
 const flagURL=c=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(FLAGS[c]);
 const C=RAW.trim().split('\n').map(l=>{const [lv,code,name,cap,spot,cont]=l.split('|');return{lv:+lv,code,name,cap,spot,cont}});
 const SPOT_IMG={"kr":"images/kr.jpg","us":"images/us.jpg","jp":"images/jp.jpg","cn":"images/cn.jpg","gb":"images/gb.jpg","fr":"images/fr.jpg","de":"images/de.jpg","it":"images/it.jpg","ca":"images/ca.jpg","au":"images/au.jpg","ru":"images/ru.jpg","in":"images/in.jpg","br":"images/br.jpg","es":"images/es.jpg","mx":"images/mx.jpg","eg":"images/eg.jpg","th":"images/th.jpg","vn":"images/vn.jpg","ph":"images/ph.jpg","nz":"images/nz.jpg","ar":"images/ar.jpg","nl":"images/nl.jpg","ch":"images/ch.jpg","se":"images/se.jpg","no":"images/no.jpg","gr":"images/gr.jpg","tr":"images/tr.jpg","pt":"images/pt.jpg","sg":"images/sg.jpg","id":"images/id.jpg","my":"images/my.jpg","sa":"images/sa.jpg","za":"images/za.jpg","kp":"images/kp.jpg","mn":"images/mn.jpg","at":"images/at.jpg","be":"images/be.jpg","dk":"images/dk.jpg","fi":"images/fi.jpg","ie":"images/ie.jpg","pl":"images/pl.jpg","cz":"images/cz.jpg","hu":"images/hu.jpg","ua":"images/ua.jpg","il":"images/il.jpg","ae":"images/ae.jpg","ir":"images/ir.jpg","iq":"images/iq.jpg","pe":"images/pe.jpg","cl":"images/cl.jpg","co":"images/co.jpg","cu":"images/cu.jpg","ke":"images/ke.jpg","ng":"images/ng.jpg","ma":"images/ma.jpg","pk":"images/pk.jpg","np":"images/np.jpg","kh":"images/kh.jpg","la":"images/la.jpg","is":"images/is.jpg","hr":"images/hr.jpg","ro":"images/ro.jpg","bg":"images/bg.jpg","rs":"images/rs.jpg","mc":"images/mc.jpg","va":"images/va.jpg","lu":"images/lu.jpg","mt":"images/mt.jpg","cy":"images/cy.jpg","qa":"images/qa.jpg","kw":"images/kw.jpg","jo":"images/jo.jpg","sy":"images/sy.jpg","af":"images/af.jpg","bd":"images/bd.jpg","lk":"images/lk.jpg","mm":"images/mm.jpg","kz":"images/kz.jpg","uz":"images/uz.jpg","ve":"images/ve.jpg","et":"images/et.jpg","gh":"images/gh.jpg","tz":"images/tz.jpg","dz":"images/dz.jpg","tn":"images/tn.jpg","ly":"images/ly.jpg","sd":"images/sd.jpg","uy":"images/uy.jpg","py":"images/py.jpg","bo":"images/bo.jpg","ec":"images/ec.jpg","jm":"images/jm.jpg","pa":"images/pa.jpg","cr":"images/cr.jpg","fj":"images/fj.jpg","bt":"images/bt.jpg","mv":"images/mv.jpg","sk":"images/sk.jpg","si":"images/si.jpg","ee":"images/ee.jpg","lv":"images/lv.jpg","lt":"images/lt.jpg","by":"images/by.jpg","md":"images/md.jpg","ge":"images/ge.jpg","am":"images/am.jpg","az":"images/az.jpg","al":"images/al.jpg","ba":"images/ba.jpg","me":"images/me.jpg","mk":"images/mk.jpg","ad":"images/ad.jpg","sm":"images/sm.jpg","li":"images/li.jpg","om":"images/om.jpg","bh":"images/bh.jpg","ye":"images/ye.jpg","lb":"images/lb.jpg","kg":"images/kg.jpg","tj":"images/tj.jpg","tm":"images/tm.jpg","bn":"images/bn.jpg","tl":"images/tl.jpg","pg":"images/pg.jpg","gt":"images/gt.jpg","hn":"images/hn.jpg","sv":"images/sv.jpg","ni":"images/ni.jpg","do":"images/do.jpg","ht":"images/ht.jpg","bs":"images/bs.jpg","tt":"images/tt.jpg","sn":"images/sn.jpg","cm":"images/cm.jpg","ci":"images/ci.jpg","ug":"images/ug.jpg","rw":"images/rw.jpg","ao":"images/ao.jpg","mz":"images/mz.jpg","zm":"images/zm.jpg","zw":"images/zw.jpg","bw":"images/bw.jpg","na":"images/na.jpg","mg":"images/mg.jpg","mu":"images/mu.jpg","cd":"images/cd.jpg","cg":"images/cg.jpg","ml":"images/ml.jpg","ne":"images/ne.jpg","td":"images/td.jpg","so":"images/so.jpg","ss":"images/ss.jpg","mw":"images/mw.jpg","gy":"images/gy.jpg","sr":"images/sr.jpg","bz":"images/bz.jpg","bf":"images/bf.jpg","bj":"images/bj.jpg","tg":"images/tg.jpg","lr":"images/lr.jpg","sl":"images/sl.jpg","gn":"images/gn.jpg","gw":"images/gw.jpg","gm":"images/gm.jpg","mr":"images/mr.jpg","cv":"images/cv.jpg","ga":"images/ga.jpg","gq":"images/gq.jpg","cf":"images/cf.jpg","er":"images/er.jpg","dj":"images/dj.jpg","sz":"images/sz.jpg","ls":"images/ls.jpg","bi":"images/bi.jpg","sc":"images/sc.jpg","km":"images/km.jpg","st":"images/st.jpg","ws":"images/ws.jpg","to":"images/to.jpg","vu":"images/vu.jpg","sb":"images/sb.jpg","ki":"images/ki.jpg","tv":"images/tv.jpg","nr":"images/nr.jpg","pw":"images/pw.jpg","mh":"images/mh.jpg","fm":"images/fm.jpg","bb":"images/bb.jpg","lc":"images/lc.jpg","vc":"images/vc.jpg","gd":"images/gd.jpg","dm":"images/dm.jpg","ag":"images/ag.jpg","kn":"images/kn.jpg"};
-const byLv=lv=>C.filter(c=>c.lv===lv);
+// 단계|도감번호|이름|타입|분류|그림코드 — 포켓몬코리아 공식 도감 기준. 그림은 문제를 풀 때 공식 도감에서 불러온다
+const PRAW=`1|25|피카츄|전기|쥐포켓몬|002501
+1|1|이상해씨|풀/독|씨앗포켓몬|000101
+1|4|파이리|불꽃|도롱뇽포켓몬|000401
+1|7|꼬부기|물|꼬마거북포켓몬|000701
+1|133|이브이|노말|진화포켓몬|013301
+1|143|잠만보|노말|졸음포켓몬|014301
+1|39|푸린|노말/페어리|풍선포켓몬|003901
+1|54|고라파덕|물|오리포켓몬|005401
+1|52|나옹|노말|요괴고양이포켓몬|005201
+1|151|뮤|에스퍼|신종포켓몬|015101
+1|6|리자몽|불꽃/비행|화염포켓몬|000601
+1|150|뮤츠|에스퍼|유전자포켓몬|015001
+1|129|잉어킹|물|물고기포켓몬|012901
+1|130|갸라도스|물/비행|흉악포켓몬|013001
+1|94|팬텀|고스트/독|그림자포켓몬|009401
+1|26|라이츄|전기|쥐포켓몬|002601
+1|35|삐삐|페어리|요정포켓몬|003501
+1|132|메타몽|노말|변신포켓몬|013201
+1|79|야돈|물/에스퍼|얼간이포켓몬|007901
+1|172|피츄|전기|아기쥐포켓몬|017201
+2|448|루카리오|격투/강철|파동포켓몬|044801
+2|658|개굴닌자|물/악|시노비포켓몬|065801
+2|149|망나뇽|드래곤/비행|드래곤포켓몬|014901
+2|175|토게피|페어리|바늘알포켓몬|017501
+2|183|마릴|물/페어리|물쥐포켓몬|018301
+2|50|디그다|땅|두더지포켓몬|005001
+2|92|고오스|고스트/독|가스포켓몬|009201
+2|95|롱스톤|바위/땅|돌뱀포켓몬|009501
+2|74|꼬마돌|바위/땅|암석포켓몬|007401
+2|81|코일|전기/강철|자석포켓몬|008101
+2|16|구구|노말/비행|아기새포켓몬|001601
+2|19|꼬렛|노말|쥐포켓몬|001901
+2|10|캐터피|벌레|애벌레포켓몬|001001
+2|12|버터플|벌레/비행|나비포켓몬|001201
+2|37|식스테일|불꽃|여우포켓몬|003701
+2|58|가디|불꽃|강아지포켓몬|005801
+2|131|라프라스|물/얼음|탈것포켓몬|013103
+2|60|발챙이|물|올챙이포켓몬|006001
+2|113|럭키|노말|알포켓몬|011301
+2|98|크랩|물|게포켓몬|009801
+3|152|치코리타|풀|잎사귀포켓몬|015201
+3|155|브케인|불꽃|불쥐포켓몬|015501
+3|158|리아코|물|큰턱포켓몬|015801
+3|252|나무지기|풀|숲도마뱀포켓몬|025201
+3|255|아차모|불꽃|풋내기포켓몬|025501
+3|258|물짱이|물|늪물고기포켓몬|025801
+3|387|모부기|풀|어린잎포켓몬|038701
+3|390|불꽃숭이|불꽃|꼬마원숭이포켓몬|039001
+3|393|팽도리|물|펭귄포켓몬|039301
+3|495|주리비얀|풀|풀뱀포켓몬|049501
+3|498|뚜꾸리|불꽃|불돼지포켓몬|049801
+3|501|수댕이|물|해달포켓몬|050101
+3|650|도치마론|풀|밤송이포켓몬|065001
+3|653|푸호꼬|불꽃|여우포켓몬|065301
+3|656|개구마르|물|거품개구리포켓몬|065601
+3|722|나몰빼미|풀/비행|풀깃포켓몬|072201
+3|725|냐오불|불꽃|불고양이포켓몬|072501
+3|728|누리공|물|강치포켓몬|072801
+3|810|흥나숭|풀|꼬마원숭이포켓몬|081001
+3|813|염버니|불꽃|토끼포켓몬|081301
+3|816|울머기|물|물도마뱀포켓몬|081601
+3|906|나오하|풀|풀고양이포켓몬|090601
+3|909|뜨아거|불꽃|불꽃악어포켓몬|090901
+3|912|꾸왁스|물|꼬마오리포켓몬|091201
+3|417|파치리스|전기|전기다람쥐포켓몬|041701
+3|778|따라큐|고스트/페어리|탈포켓몬|077801
+3|702|데덴네|전기/페어리|안테나포켓몬|070201
+3|280|랄토스|에스퍼/페어리|느낌포켓몬|028001
+3|282|가디안|에스퍼/페어리|포용포켓몬|028201
+3|447|리오르|격투|파문포켓몬|044701
+3|359|앱솔|악|재난포켓몬|035901
+3|350|밀로틱|물|사랑포켓몬|035001
+3|373|보만다|드래곤/비행|드래곤포켓몬|037301
+3|445|한카리아스|드래곤/땅|마하포켓몬|044501
+3|570|조로아|악|나쁜여우포켓몬|057001
+3|571|조로아크|악|요괴여우포켓몬|057101
+3|427|이어롤|노말|토끼포켓몬|042701
+3|300|에나비|노말|작은고양이포켓몬|030001
+3|185|꼬지모|바위|흉내포켓몬|018501
+3|202|마자용|에스퍼|참기포켓몬|020201
+4|134|샤미드|물|거품뿜기포켓몬|013401
+4|135|쥬피썬더|전기|번개포켓몬|013501
+4|136|부스터|불꽃|불꽃포켓몬|013601
+4|196|에브이|에스퍼|태양포켓몬|019601
+4|197|블래키|악|달빛포켓몬|019701
+4|470|리피아|풀|심록포켓몬|047001
+4|471|글레이시아|얼음|신설포켓몬|047101
+4|700|님피아|페어리|연결포켓몬|070001
+4|144|프리져|얼음/비행|냉동포켓몬|014401
+4|145|썬더|전기/비행|전기포켓몬|014501
+4|146|파이어|불꽃/비행|화염포켓몬|014601
+4|243|라이코|전기|우레포켓몬|024301
+4|244|앤테이|불꽃|화산포켓몬|024401
+4|245|스이쿤|물|오로라포켓몬|024501
+4|249|루기아|에스퍼/비행|잠수포켓몬|024901
+4|250|칠색조|불꽃/비행|무지개색포켓몬|025001
+4|251|세레비|에스퍼/풀|시간이동포켓몬|025101
+4|380|라티아스|드래곤/에스퍼|무한포켓몬|038001
+4|381|라티오스|드래곤/에스퍼|무한포켓몬|038101
+4|382|가이오가|물|해저포켓몬|038201
+4|383|그란돈|땅|대륙포켓몬|038301
+4|384|레쿠쟈|드래곤/비행|천공포켓몬|038401
+4|385|지라치|강철/에스퍼|희망사항포켓몬|038501
+4|483|디아루가|강철/드래곤|시간포켓몬|048301
+4|484|펄기아|물/드래곤|공간포켓몬|048401
+4|487|기라티나|고스트/드래곤|반골포켓몬|048701
+4|491|다크라이|악|암흑포켓몬|049101
+4|492|쉐이미|풀|감사포켓몬|049201
+4|493|아르세우스|노말|창조포켓몬|049301
+4|494|비크티니|에스퍼/불꽃|승리포켓몬|049401
+4|643|레시라무|드래곤/불꽃|백양포켓몬|064301
+4|644|제크로무|드래곤/전기|흑음포켓몬|064401
+4|716|제르네아스|페어리|생명포켓몬|071601
+4|717|이벨타르|악/비행|파괴포켓몬|071701
+4|718|지가르데|드래곤/땅|질서포켓몬|071801
+4|789|코스모그|에스퍼|성운포켓몬|078901
+4|791|솔가레오|에스퍼/강철|일륜포켓몬|079101
+4|792|루나아라|에스퍼/고스트|월륜포켓몬|079201
+4|888|자시안|페어리|강자포켓몬|088801
+4|889|자마젠타|격투|강자포켓몬|088901
+5|36|픽시|페어리|요정포켓몬|003601
+5|40|푸크린|노말/페어리|풍선포켓몬|004001
+5|38|나인테일|불꽃|여우포켓몬|003801
+5|59|윈디|불꽃|전설포켓몬|005901
+5|77|포니타|불꽃|불의말포켓몬|007701
+5|78|날쌩마|불꽃|불의말포켓몬|007801
+5|83|파오리|노말/비행|청둥오리포켓몬|008301
+5|104|탕구리|땅|고독포켓몬|010401
+5|108|내루미|노말|핥기포켓몬|010801
+5|115|캥카|노말|가족포켓몬|011501
+5|122|마임맨|에스퍼/페어리|배리어포켓몬|012201
+5|123|스라크|벌레/비행|버마재비포켓몬|012301
+5|124|루주라|얼음/에스퍼|인간형태포켓몬|012401
+5|127|쁘사이저|벌레|뿔집게포켓몬|012701
+5|128|켄타로스|노말|성난소포켓몬|012801
+5|137|폴리곤|노말|가상포켓몬|013701
+5|138|암나이트|바위/물|소용돌이포켓몬|013801
+5|140|투구|바위/물|껍질포켓몬|014001
+5|142|프테라|바위/비행|화석포켓몬|014201
+5|147|미뇽|드래곤|드래곤포켓몬|014701
+5|148|신뇽|드래곤|드래곤포켓몬|014801
+5|174|푸푸린|노말/페어리|풍선포켓몬|017401
+5|176|토게틱|페어리/비행|행복포켓몬|017601
+5|184|마릴리|물/페어리|물토끼포켓몬|018401
+5|194|우파|물/땅|수어포켓몬|019401
+5|209|블루|페어리|요정포켓몬|020901
+5|212|핫삼|벌레/강철|집게포켓몬|021201
+5|214|헤라크로스|벌레/격투|외뿔포켓몬|021401
+5|215|포푸니|악/얼음|갈고리손톱포켓몬|021501
+5|216|깜지곰|노말|아기곰포켓몬|021601
+5|225|딜리버드|얼음/비행|배달포켓몬|022501
+5|238|뽀뽀라|얼음/에스퍼|뽀뽀포켓몬|023801
+5|241|밀탱크|노말|젖소포켓몬|024101
+5|246|애버라스|바위/땅|바위표면포켓몬|024601
+5|248|마기라스|바위/악|갑옷포켓몬|024801
+5|468|토게키스|페어리/비행|축복포켓몬|046801
+5|479|로토무|전기/고스트|플라스마포켓몬|047901
+5|454|독개굴|독/격투|독설포켓몬|045401
+5|446|먹고자|노말|대식가포켓몬|044601
+5|63|캐이시|에스퍼|초능력포켓몬|006301
+6|2|이상해풀|풀/독|씨앗포켓몬|000201
+6|3|이상해꽃|풀/독|씨앗포켓몬|000301
+6|5|리자드|불꽃|화염포켓몬|000501
+6|8|어니부기|물|거북포켓몬|000801
+6|9|거북왕|물|껍질포켓몬|000901
+6|153|베이리프|풀|잎사귀포켓몬|015301
+6|154|메가니움|풀|허브포켓몬|015401
+6|156|마그케인|불꽃|화산포켓몬|015601
+6|157|블레이범|불꽃|화산포켓몬|015701
+6|159|엘리게이|물|큰턱포켓몬|015901
+6|160|장크로다일|물|큰턱포켓몬|016001
+6|253|나무돌이|풀|숲도마뱀포켓몬|025301
+6|254|나무킹|풀|밀림포켓몬|025401
+6|256|영치코|불꽃/격투|꼬마닭포켓몬|025601
+6|257|번치코|불꽃/격투|맹화포켓몬|025701
+6|259|늪짱이|물/땅|늪물고기포켓몬|025901
+6|260|대짱이|물/땅|늪물고기포켓몬|026001
+6|388|수풀부기|풀|나무숲포켓몬|038801
+6|389|토대부기|풀/땅|대륙포켓몬|038901
+6|391|파이숭이|불꽃/격투|개구쟁이포켓몬|039101
+6|392|초염몽|불꽃/격투|화염포켓몬|039201
+6|394|팽태자|물|펭귄포켓몬|039401
+6|395|엠페르트|물/강철|황제포켓몬|039501
+6|496|샤비|풀|풀뱀포켓몬|049601
+6|497|샤로다|풀|로열포켓몬|049701
+6|499|차오꿀|불꽃/격투|불돼지포켓몬|049901
+6|500|염무왕|불꽃/격투|큰불돼지포켓몬|050001
+6|502|쌍검자비|물|수행포켓몬|050201
+6|503|대검귀|물|관록포켓몬|050301
+6|651|도치보구|풀|가시갑옷포켓몬|065101
+6|652|브리가론|풀/격투|가시갑옷포켓몬|065201
+6|654|테르나|불꽃|여우포켓몬|065401
+6|655|마폭시|불꽃/에스퍼|여우포켓몬|065501
+6|657|개굴반장|물|거품개구리포켓몬|065701
+6|723|빼미스로우|풀/비행|칼날깃포켓몬|072301
+6|724|모크나이퍼|풀/고스트|화살깃포켓몬|072401
+6|726|냐오히트|불꽃|불고양이포켓몬|072601
+6|727|어흥염|불꽃/악|힐포켓몬|072701
+6|729|키요공|물|아이돌포켓몬|072901
+6|730|누리레느|물/페어리|솔리스트포켓몬|073001
+6|811|채키몽|풀|비트포켓몬|081101
+6|812|고릴타|풀|드러머포켓몬|081201
+6|814|래비풋|불꽃|토끼포켓몬|081401
+6|815|에이스번|불꽃|스트라이커포켓몬|081501
+6|817|누겔레온|물|물도마뱀포켓몬|081701
+6|818|인텔리레온|물|에이전트포켓몬|081801
+6|907|나로테|풀|풀고양이포켓몬|090701
+6|908|마스카나|풀/악|매지션포켓몬|090801
+6|910|악뜨거|불꽃|불꽃악어포켓몬|091001
+6|911|라우드본|불꽃/고스트|싱어포켓몬|091101
+6|913|아꾸왁|물|레슨포켓몬|091301
+6|914|웨이니발|물/격투|댄서포켓몬|091401
+6|17|피죤|노말/비행|새포켓몬|001701
+6|18|피죤투|노말/비행|새포켓몬|001801
+6|20|레트라|노말|쥐포켓몬|002001
+6|24|아보크|독|코브라포켓몬|002401
+6|27|모래두지|땅|쥐포켓몬|002701
+6|28|고지|땅|쥐포켓몬|002801
+6|41|주뱃|독/비행|박쥐포켓몬|004101
+6|42|골뱃|독/비행|박쥐포켓몬|004201
+6|51|닥트리오|땅|두더지포켓몬|005101
+6|53|페르시온|노말|샴고양이포켓몬|005301
+6|55|골덕|물|오리포켓몬|005501
+6|64|윤겔라|에스퍼|초능력포켓몬|006401
+6|65|후딘|에스퍼|초능력포켓몬|006501
+6|68|괴력몬|격투|괴력포켓몬|006801
+6|76|딱구리|바위/땅|메가톤포켓몬|007601
+6|93|고우스트|고스트/독|가스포켓몬|009301
+7|11|단데기|벌레|번데기포켓몬|001101
+7|13|뿔충이|벌레/독|송충이포켓몬|001301
+7|15|독침붕|벌레/독|독벌포켓몬|001501
+7|22|깨비드릴조|노말/비행|부리포켓몬|002201
+7|29|니드런♀|독|독침포켓몬|002901
+7|31|니드퀸|독/땅|드릴포켓몬|003101
+7|33|니드리노|독|독침포켓몬|003301
+7|43|뚜벅쵸|풀/독|잡초포켓몬|004301
+7|45|라플레시아|풀/독|꽃포켓몬|004501
+7|47|파라섹트|벌레/풀|버섯포켓몬|004701
+7|49|도나리|벌레/독|독나방포켓몬|004901
+7|57|성원숭|격투|돈숭이포켓몬|005701
+7|62|강챙이|물/격투|올챙이포켓몬|006201
+7|67|근육몬|격투|괴력포켓몬|006701
+7|69|모다피|풀/독|꽃포켓몬|006901
+7|71|우츠보트|풀/독|파리잡이포켓몬|007101
+7|73|독파리|물/독|해파리포켓몬|007301
+7|80|야도란|물/에스퍼|기생포켓몬|008001
+7|84|두두|노말/비행|쌍둥이새포켓몬|008401
+7|86|쥬쥬|물|강치포켓몬|008601
+7|88|질퍽이|독|오물포켓몬|008801
+7|90|셀러|물|두조개포켓몬|009001
+7|96|슬리프|에스퍼|최면포켓몬|009601
+7|99|킹크랩|물|집게포켓몬|009901
+7|101|붐볼|전기|볼포켓몬|010101
+7|103|나시|풀/에스퍼|야자열매포켓몬|010301
+7|106|시라소몬|격투|킥포켓몬|010601
+7|109|또가스|독|독가스포켓몬|010901
+7|110|또도가스|독|독가스포켓몬|011001
+7|112|코뿌리|땅/바위|드릴포켓몬|011201
+7|116|쏘드라|물|드래곤포켓몬|011601
+7|118|콘치|물|금붕어포켓몬|011801
+7|120|별가사리|물|별포켓몬|012001
+7|125|에레브|전기|전기포켓몬|012501
+7|139|암스타|바위/물|소용돌이포켓몬|013901
+7|161|꼬리선|노말|망보기포켓몬|016101
+7|163|부우부|노말/비행|부엉이포켓몬|016301
+7|165|레디바|벌레/비행|별다섯포켓몬|016501
+7|167|페이검|벌레/독|실뿜기포켓몬|016701
+7|169|크로뱃|독/비행|박쥐포켓몬|016901
+7|171|랜턴|물/전기|라이트포켓몬|017101
+7|173|삐|페어리|별포켓몬|017301
+7|178|네이티오|에스퍼/비행|정령포켓몬|017801
+7|180|보송송|전기|솜털포켓몬|018001
+7|182|아르코|풀|꽃포켓몬|018201
+7|187|통통코|풀/비행|솜풀포켓몬|018701
+7|189|솜솜코|풀/비행|솜풀포켓몬|018901
+7|191|해너츠|풀|씨앗포켓몬|019101
+7|193|왕자리|벌레/비행|얇은날개포켓몬|019301
+7|198|니로우|악/비행|어둠포켓몬|019801
+7|200|무우마|고스트|야명포켓몬|020001
+7|203|키링키|노말/에스퍼|긴목포켓몬|020301
+7|205|쏘콘|벌레/강철|도롱이벌레포켓몬|020501
+7|207|글라이거|땅/비행|날전갈포켓몬|020701
+7|210|그랑블루|페어리|요정포켓몬|021001
+7|211|침바루|물/독|풍선포켓몬|021101
+7|217|링곰|노말|동면포켓몬|021701
+7|219|마그카르고|불꽃/바위|용암포켓몬|021901
+7|221|메꾸리|얼음/땅|멧돼지포켓몬|022101
+7|223|총어|물|분사포켓몬|022301
+7|226|만타인|물/비행|연포켓몬|022601
+7|228|델빌|악/불꽃|다크포켓몬|022801
+7|230|킹드라|물/드래곤|드래곤포켓몬|023001
+7|232|코리갑|땅|갑옷포켓몬|023201
+7|234|노라키|노말|큰뿔포켓몬|023401
+7|236|배루키|격투|싸움포켓몬|023601
+7|239|에레키드|전기|전류포켓몬|023901
+7|242|해피너스|노말|행복포켓몬|024201
+8|261|포챠나|악|물어뜯기포켓몬|026101
+8|263|지그제구리|노말|앙증너구리포켓몬|026301
+8|266|실쿤|벌레|번데기포켓몬|026601
+8|269|독케일|벌레/독|독나방포켓몬|026901
+8|272|로파파|물/풀|행복하기포켓몬|027201
+8|275|다탱구|풀/악|부정하기포켓몬|027501
+8|278|갈모매|물/비행|괭이갈매기포켓몬|027801
+8|283|비구술|벌레/물|소금쟁이포켓몬|028301
+8|285|버섯꼬|풀|버섯포켓몬|028501
+8|288|발바로|노말|성난원숭이포켓몬|028801
+8|291|아이스크|벌레/비행|시노비포켓몬|029101
+8|294|노공룡|노말|큰목소리포켓몬|029401
+8|297|하리뭉|격투|손바닥치기포켓몬|029701
+8|301|델케티|노말|새침떼기포켓몬|030101
+8|304|가보리|강철/바위|철갑옷포켓몬|030401
+8|307|요가랑|격투/에스퍼|명상포켓몬|030701
+8|309|썬더라이|전기|천둥번개포켓몬|030901
+8|312|마이농|전기|응원포켓몬|031201
+8|315|로젤리아|풀/독|가시포켓몬|031501
+8|318|샤프니아|물/악|사나움포켓몬|031801
+8|321|고래왕|물|뜸고래포켓몬|032101
+8|324|코터스|불꽃|석탄포켓몬|032401
+8|327|얼루기|노말|얼룩팬더포켓몬|032701
+8|329|비브라바|땅/드래곤|진동포켓몬|032901
+8|332|밤선인|풀/악|허수아비포켓몬|033201
+8|335|쟝고|노말|고양이족제비포켓몬|033501
+8|338|솔록|바위/에스퍼|별똥별포켓몬|033801
+8|341|가재군|물|건달포켓몬|034101
+8|344|점토도리|땅/에스퍼|토우포켓몬|034401
+8|347|아노딥스|바위/벌레|고대새우포켓몬|034701
+8|351|캐스퐁|노말|날씨포켓몬|035101
+8|353|어둠대신|고스트|인형포켓몬|035301
+8|356|미라몽|고스트|손짓포켓몬|035601
+8|360|마자|에스퍼|명랑포켓몬|036001
+8|363|대굴레오|얼음/물|손뼉포켓몬|036301
+8|366|진주몽|물|두조개포켓몬|036601
+8|369|시라칸|물/바위|장수포켓몬|036901
+8|372|쉘곤|드래곤|인내포켓몬|037201
+8|375|메탕구|강철/에스퍼|철발톱포켓몬|037501
+8|378|레지아이스|얼음|빙산포켓몬|037801
+8|396|찌르꼬|노말/비행|찌르레기포켓몬|039601
+8|399|비버니|노말|둥글쥐포켓몬|039901
+8|402|귀뚤톡크|벌레|귀뚜라미포켓몬|040201
+8|405|렌트라|전기|안광포켓몬|040501
+8|408|두개도스|바위|박치기포켓몬|040801
+8|411|바리톱스|바위/강철|실드포켓몬|041101
+8|413|도롱마담|벌레/풀|도롱이벌레포켓몬|041301
+8|416|비퀸|벌레/비행|벌집포켓몬|041601
+8|420|체리버|풀|버찌포켓몬|042001
+8|423|트리토돈|물/땅|갯민숭달팽이포켓몬|042301
+8|426|둥실라이드|고스트/비행|기구포켓몬|042601
+8|430|돈크로우|악/비행|큰형님포켓몬|043001
+8|433|랑딸랑|에스퍼|방울포켓몬|043301
+8|435|스컹탱크|독/악|스컹크포켓몬|043501
+8|438|꼬지지|바위|분재포켓몬|043801
+8|441|페라페|노말/비행|음표포켓몬|044101
+8|444|한바이트|드래곤/땅|동굴포켓몬|044401
+8|451|스콜피|독/벌레|전갈포켓몬|045101
+8|455|무스틈니|풀|벌레잡이포켓몬|045501
+8|458|타만타|물/비행|연포켓몬|045801
+8|461|포푸니라|악/얼음|갈고리손톱포켓몬|046101
+8|463|내룸벨트|노말|핥기포켓몬|046301
+8|466|에레키블|전기|뇌전포켓몬|046601
+8|472|글라이온|땅/비행|송곳니전갈포켓몬|047201
+8|475|엘레이드|에스퍼/격투|검포켓몬|047501
+8|478|눈여아|얼음/고스트|설국포켓몬|047801
+8|482|아그놈|에스퍼|의지포켓몬|048201
+8|488|크레세리아|에스퍼|초승달포켓몬|048801
+9|819|탐리스|노말|볼가득포켓몬|081901
+9|821|파라꼬|비행|아기새포켓몬|082101
+9|824|두루지벌레|벌레|유충포켓몬|082401
+9|827|훔처우|악|여우포켓몬|082701
+9|830|백솜모카|풀|솜장식포켓몬|083001
+9|833|깨물부기|물|물고늘어지기포켓몬|083301
+9|836|펄스멍|전기|개포켓몬|083601
+9|839|석탄산|바위/불꽃|석탄포켓몬|083901
+9|842|단지래플|풀/드래곤|사과즙포켓몬|084201
+9|844|사다이사|땅|모래뱀포켓몬|084401
+9|847|꼬치조|물|꼬치포켓몬|084701
+9|850|태우지네|불꽃/벌레|발열포켓몬|085001
+9|853|케오퍼스|격투|유술포켓몬|085301
+9|856|몸지브림|에스퍼|차분포켓몬|085601
+9|859|메롱꿍|악/페어리|꾀부리기포켓몬|085901
+9|862|가로막구리|악/노말|정지포켓몬|086201
+9|865|창파나이트|격투|청둥오리포켓몬|086501
+9|868|마빌크|페어리|크림포켓몬|086801
+9|870|대여르|격투|진형포켓몬|087001
+9|873|모스노우|얼음/벌레|얼음나방포켓몬|087301
+9|876|에써르|에스퍼/노말|감정포켓몬|087601
+9|879|대왕끼리동|강철|동상포켓몬|087901
+9|882|어래곤|물/드래곤|화석포켓몬|088201
+9|885|드라꼰|드래곤/고스트|원망포켓몬|088501
+9|890|무한다이노|독/드래곤|거대포켓몬|089001
+9|893|자루도|악/풀|나쁜원숭이포켓몬|089301
+9|895|레지드래고|드래곤|용옥포켓몬|089501
+9|898|버드렉스|에스퍼/풀|킹포켓몬|089801
+9|901|다투곰|땅/노말|이탄포켓몬|090101
+9|904|장침바루|악/독|침봉포켓몬|090401
+9|916|퍼퓨돈|노말|돼지포켓몬|091601
+9|919|콩알뚜기|벌레|메뚜기포켓몬|091901
+9|922|빠모트|전기/격투|쥐포켓몬|092201
+9|925|파밀리쥐|노말|패밀리포켓몬|092501
+9|928|미니브|풀/노말|올리브포켓몬|092801
+9|930|올리르바|풀/노말|올리브포켓몬|093001
+9|933|스태솔트|바위|암염포켓몬|093301
+9|936|카디나르마|불꽃/에스퍼|불의전사포켓몬|093601
+9|939|찌리배리|전기|전기개구리포켓몬|093901
+9|942|오라티프|악|애송이포켓몬|094201
+9|945|태깅구르|독/노말|독원숭이포켓몬|094501
+9|948|들눈해|땅/풀|목이버섯포켓몬|094801
+9|951|캡싸이|풀|하바네로포켓몬|095101
+9|953|구르데|벌레|굴리기포켓몬|095301
+9|956|클레스퍼트라|에스퍼|타조포켓몬|095601
+9|959|두드리짱|페어리/강철|해머포켓몬|095901
+9|962|떨구새|비행/악|낙하물포켓몬|096201
+9|965|부르롱|강철/독|단기통포켓몬|096501
+9|968|꿈트렁|강철|지렁이포켓몬|096801
+9|971|망망이|고스트|유령개포켓몬|097101
+9|974|터벅고래|얼음|육지고래포켓몬|097401
+9|977|어써러셔|물|큰메기포켓몬|097701
+9|979|저승갓숭|격투/고스트|분노숭이포켓몬|097901
+9|982|노고고치|노말|땅뱀포켓몬|098201
+9|985|우렁찬꼬리|페어리/에스퍼|패러독스포켓몬|098501
+9|988|땅을기는날개|벌레/격투|패러독스포켓몬|098801
+9|991|무쇠보따리|얼음/물|패러독스포켓몬|099101
+9|994|무쇠독나방|불꽃/독|패러독스포켓몬|099401
+9|997|드니꽁|드래곤/얼음|얼음지느러미포켓몬|099701
+9|1000|타부자고|강철/고스트|보물생명체포켓몬|100001
+9|1002|파오젠|악/얼음|재액포켓몬|100201
+9|1005|고동치는달|드래곤/악|패러독스포켓몬|100501
+9|1008|미라이돈|전기/드래곤|패러독스포켓몬|100801
+9|1011|과미르|풀/드래곤|사과사탕포켓몬|101101
+9|1014|조타구|독/격투|수하포켓몬|101401
+9|1017|오거폰|풀|가면포켓몬|101701
+9|1020|꿰뚫는화염|불꽃/드래곤|패러독스포켓몬|102001
+9|1023|무쇠감투|강철/에스퍼|패러독스포켓몬|102301
+10|504|보르쥐|노말|망보기포켓몬|050401
+10|508|바랜드|노말|관대포켓몬|050801
+10|512|야나키|풀|가시원숭이포켓몬|051201
+10|516|앗차키|물|방수포켓몬|051601
+10|520|유토브|노말/비행|들비둘기포켓몬|052001
+10|524|단굴|바위|맨틀포켓몬|052401
+10|528|맘박쥐|에스퍼/비행|구애포켓몬|052801
+10|532|으랏차|격투|근골포켓몬|053201
+10|536|두까비|물/땅|진동포켓몬|053601
+10|540|두르보|벌레/풀|재봉포켓몬|054001
+10|544|휠구|벌레/독|눈썹지네포켓몬|054401
+10|548|치릴리|풀|뿌리포켓몬|054801
+10|552|악비르|땅/악|사막악어포켓몬|055201
+10|556|마라카치|풀|선인장포켓몬|055601
+10|560|곤율거니|악/격투|악당포켓몬|056001
+10|564|프로토가|물/바위|옛날거북포켓몬|056401
+10|568|깨봉이|독|쓰레기봉투포켓몬|056801
+10|574|고디탱|에스퍼|응시포켓몬|057401
+10|578|듀란|에스퍼|분할포켓몬|057801
+10|582|바닐프티|얼음|신설포켓몬|058201
+10|586|바라철록|노말/풀|계절포켓몬|058601
+10|590|깜놀버슬|풀/독|버섯포켓몬|059001
+10|594|맘복치|물|돌보기포켓몬|059401
+10|599|기어르|강철|톱니바퀴포켓몬|059901
+10|603|저리릴|전기|전기물고기포켓몬|060301
+10|607|불켜미|고스트/불꽃|양초포켓몬|060701
+10|611|액슨도|드래곤|도끼턱포켓몬|061101
+10|615|프리지오|얼음|결정포켓몬|061501
+10|619|비조푸|격투|무술포켓몬|061901
+10|623|골루그|땅/고스트|골렘포켓몬|062301
+10|627|수리둥보|노말/비행|새끼독수리포켓몬|062701
+10|631|앤티골|불꽃|개미핥기포켓몬|063101
+10|635|삼삼드래|악/드래곤|난폭포켓몬|063501
+10|639|테라키온|바위/격투|암굴포켓몬|063901
+10|645|랜드로스|땅/비행|풍요포켓몬|064501
+10|649|게노세크트|벌레/강철|고생대포켓몬|064901
+10|662|불화살빈|불꽃/비행|불티포켓몬|066201
+10|666|비비용|벌레/비행|인분포켓몬|066601
+10|670|플라엣테|페어리|한송이포켓몬|067001
+10|674|판짱|격투|개구쟁이포켓몬|067401
+10|678|냐오닉스|에스퍼|억제포켓몬|067801
+10|682|슈쁘|페어리|향수포켓몬|068201
+10|686|오케이징|악/에스퍼|회전포켓몬|068601
+10|690|수레기|독/물|풀모방포켓몬|069001
+10|694|목도리키텔|전기/노말|발전포켓몬|069401
+10|698|아마루스|바위/얼음|툰드라포켓몬|069801
+10|705|미끄네일|드래곤|연체포켓몬|070501
+10|709|대로트|고스트/풀|고목포켓몬|070901
+10|713|크레베이스|얼음|빙산포켓몬|071301
+10|720|후파|에스퍼/고스트|장난포켓몬|072001
+10|733|왕큰부리|노말/비행|대포포켓몬|073301
+10|737|전지충이|벌레/전기|배터리포켓몬|073701
+10|741|춤추새|불꽃/비행|댄스포켓몬|074101
+10|745|루가루암|바위|늑대포켓몬|074501
+10|749|머드나기|땅|당나귀포켓몬|074901
+10|753|짜랑랑|풀|풀사마귀포켓몬|075301
+10|757|야도뇽|독/불꽃|독도마뱀포켓몬|075701
+10|761|달콤아|풀|후르츠포켓몬|076101
+10|765|하랑우탄|노말/에스퍼|현자포켓몬|076501
+10|769|모래꿍|고스트/땅|모래산포켓몬|076901
+10|773|실버디|노말|인공포켓몬|077301
+10|777|토게데마루|전기/강철|동글동글포켓몬|077701
+10|782|짜랑꼬|드래곤|비늘포켓몬|078201
+10|786|카푸나비나|에스퍼/페어리|토속신포켓몬|078601
+10|793|텅비드|바위/독|기생포켓몬|079301
+10|797|철화구야|강철/비행|쏴올리기포켓몬|079701
+10|801|마기아나|강철/페어리|인조포켓몬|080101
+10|805|차곡차곡|바위/강철|돌담포켓몬|080501`;
+const P=PRAW.trim().split('\n').map(l=>{const [lv,no,name,types,genus,img]=l.split('|');return{lv:+lv,no:+no,name,types:types.split('/'),genus,img}});
+const PIMG='https://pokemonkorea.co.kr/public-assets/home/data/data1_www/newdata/pokedex/mid/';
+const isP=m=>m==='poke'||m==='sil';
+const pool=()=>isP(S.mode)?P:C;
+const byLv=lv=>pool().filter(c=>c.lv===lv);
 const $=id=>document.getElementById(id);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -390,21 +903,28 @@ function startGame(mode){
 }
 function startLevel(){S.qs=shuffle(byLv(S.lv)).slice(0,PER);S.qi=0;show('game');ask()}
 function options(ans){
-  const key=S.mode==='flag'||S.mode==='spot'?'name':S.mode==='cap'?'cap':'cont';
+  const key=S.mode==='cap'?'cap':S.mode==='continent'?'cont':'name';
   if(S.mode==='continent'){
     const ALL=['아시아','유럽','아프리카','북아메리카','남아메리카','오세아니아'];
     const others=shuffle(ALL.filter(x=>x!==ans.cont)).slice(0,3);
     return shuffle([ans.cont,...others]);
   }
-  const near=C.filter(c=>c!==ans&&Math.abs(c.lv-ans.lv)<=1&&c[key]!==ans[key]);
-  const picks=[];for(const c of shuffle(near)){if(!picks.some(p=>p[key]===c[key]))picks.push(c);if(picks.length===3)break}
+  const near=pool().filter(c=>c!==ans&&Math.abs(c.lv-ans.lv)<=1&&c[key]!==ans[key]);
+  let cand=shuffle(near);
+  // 포켓몬 6단계부터는 타입이 같은 포켓몬을 먼저 오답으로 넣어 헷갈리게 함
+  if(isP(S.mode)&&ans.lv>=6){const same=c=>c.types.some(t=>ans.types.includes(t));cand.sort((a,b)=>same(b)-same(a))}
+  const picks=[];for(const c of cand){if(!picks.some(p=>p[key]===c[key]))picks.push(c);if(picks.length===3)break}
   return shuffle([ans,...picks]).map(c=>c[key]);
 }
 function hud(){$('hLv').textContent=S.lv;$('hQ').textContent=Math.min(S.qi+1,PER)+'/'+PER;$('hSc').textContent=S.score;$('hLife').textContent='♥'.repeat(S.lives)+'♡'.repeat(3-S.lives);$('prog').style.width=((S.lv-1)*PER+S.qi)/(MAXLV*PER)*100+'%'}
 function ask(){
   const c=S.qs[S.qi];hud();
   const img=$('flag');
-  if(S.mode==='spot'){
+  img.classList.toggle('poke',isP(S.mode));img.classList.toggle('sil',S.mode==='sil');
+  if(isP(S.mode)){
+    img.style.display='';img.onerror=null;img.src=PIMG+c.img+'.png';
+    $('qText').innerHTML=S.mode==='poke'?'이 포켓몬의 이름은 무엇일까요?':'그림자의 주인공은 누구일까요?';
+  }else if(S.mode==='spot'){
     const u=SPOT_IMG[c.code];
     if(u){ img.style.display=''; img.src=u; img.onerror=()=>{img.style.display='none'};
       $('qText').innerHTML='<em>'+esc(c.spot)+'</em><br><small style="font-size:.6em;color:var(--sub)">이 명소가 있는 나라는?</small>';
@@ -424,12 +944,13 @@ function ask(){
 }
 $('opts').addEventListener('click',e=>{
   const b=e.target.closest('.opt');if(!b||b.disabled)return;
-  const c=S.qs[S.qi],ans=S.mode==='flag'||S.mode==='spot'?c.name:S.mode==='cap'?c.cap:c.cont,ok=b.dataset.v===ans;
+  const c=S.qs[S.qi],ans=S.mode==='cap'?c.cap:S.mode==='continent'?c.cont:c.name,ok=b.dataset.v===ans;
   for(const o of $('opts').children){o.disabled=true;if(o.dataset.v===ans)o.classList.add('right')}
   if(ok){S.score+=5;S.correct++;sfx('ok')}else{b.classList.add('wrong');S.score-=3;S.lives--;sfx('no')}
   $('stamp').textContent=ok?'정답!':'아쉬워요';$('stamp').style.color=$('stamp').style.borderColor=ok?'var(--ok)':'var(--coral)';
   $('fName').textContent=c.name;
-  $('fInfo').textContent='수도: '+c.cap+' · 대륙: '+c.cont+' · 명소: '+c.spot;
+  $('flag').classList.remove('sil');
+  $('fInfo').textContent=isP(S.mode)?'타입: '+c.types.join('·')+' · 분류: '+c.genus:'수도: '+c.cap+' · 대륙: '+c.cont+' · 명소: '+c.spot;
   S.qi++;hud();
   $('nextBtn').textContent=S.lives<=0?'결과 보기':S.qi>=PER?(S.lv>=MAXLV?'결과 보기':'단계 완료!'):'다음 문제';
   $('after').classList.remove('hide');$('nextBtn').focus({preventScroll:true});
@@ -440,19 +961,28 @@ $('nextBtn').onclick=()=>{
   if(S.qi<PER)return ask();
   if(S.lv>=MAXLV)return finish(true);
   sfx('lv');$('midT').textContent=S.lv+'단계 통과!';
-  $('midP').textContent='지금 점수 '+S.score+'점 · 남은 목숨 '+S.lives+'개. 다음은 '+(S.lv+1)+'단계, 조금 더 낯선 나라들이에요.';
+  $('midP').textContent='지금 점수 '+S.score+'점 · 남은 목숨 '+S.lives+'개. 다음은 '+(S.lv+1)+'단계, 조금 더 낯선 '+(isP(S.mode)?'포켓몬':'나라')+'들이에요.';
   show('mid');
 };
 $('goNext').onclick=()=>{S.lv++;startLevel()};
 function finish(clear){
   sfx(clear?'lv':'over');
-  $('overT').textContent=clear?'세계 일주 성공!':'게임 오버';
+  $('overT').textContent=clear?(isP(S.mode)?'포켓몬 도감 완성!':'세계 일주 성공!'):'게임 오버';
   $('overSc').textContent=S.score+'점';
   $('overP').textContent=(clear?'10단계를 모두 통과했어요! ':S.lv+'단계에서 목숨을 모두 잃었어요. ')+'맞힌 문제 '+S.correct+'개.';
   show('over');saveScore({name:S.nick,score:S.score,level:clear?'완주':S.lv,mode:S.mode});
 }
 $('again').onclick=()=>startGame(S.mode);
 $('toHome').onclick=()=>{show('home');renderRank()};
+// 게임 중 처음 화면으로: 실수로 누르지 않게 두 번 눌러야 나감. 점수는 저장하지 않음
+let quitTimer=null;
+function quitReset(){clearTimeout(quitTimer);$('quitBtn').classList.remove('armed');$('quitBtn').textContent='처음 화면으로'}
+function goHome(){quitReset();show('home');renderRank()}
+$('quitBtn').onclick=()=>{
+  if(!$('quitBtn').classList.contains('armed')){$('quitBtn').classList.add('armed');$('quitBtn').textContent='한 번 더 누르면 그만해요 (점수는 저장 안 돼요)';quitTimer=setTimeout(quitReset,3000);return}
+  goHome();
+};
+$('midHome').onclick=goHome;
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>startGame(b.dataset.mode));
 try{$('nick').value=localStorage.getItem('capquiz-nick')||''}catch(e){}
 
